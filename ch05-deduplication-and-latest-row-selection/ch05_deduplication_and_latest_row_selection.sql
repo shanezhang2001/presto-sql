@@ -90,6 +90,6 @@ WITH latest AS (
     )
     WHERE rn = 1
 )
-INSERT INTO orders
+INSERT INTO orders (order_id, customer_id, order_ts, region, channel, status, amount, ds)
 SELECT order_id, customer_id, order_ts, region, channel, status, amount, ds
 FROM latest;

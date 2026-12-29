@@ -52,20 +52,23 @@ FROM events;
 
 -- --- Validate numeric text ---
 
-COALESCE(
-    IS_FINITE(TRY_CAST(raw_value AS DOUBLE)),
-    FALSE
-) AS is_valid_number
+-- (fragment/template from the book — not a runnable statement; kept as comment)
+-- COALESCE(
+--     IS_FINITE(TRY_CAST(raw_value AS DOUBLE)),
+--     FALSE
+-- ) AS is_valid_number
 
 
 -- --- Check an empty JSON object ---
 
-CARDINALITY(CAST(json_value AS MAP(VARCHAR, JSON))) = 0
+-- (fragment/template from the book — not a runnable statement; kept as comment)
+-- CARDINALITY(CAST(json_value AS MAP(VARCHAR, JSON))) = 0
 
 
 -- --- Test a bitmask ---
 
-BITWISE_AND(COALESCE(flag_mask, 0), 4) <> 0 AS third_bit_is_set
+-- (fragment/template from the book — not a runnable statement; kept as comment)
+-- BITWISE_AND(COALESCE(flag_mask, 0), 4) <> 0 AS third_bit_is_set
 
 
 -- --- Data encryption: deterministic pseudonymization with HMAC_SHA256 ---

@@ -66,8 +66,9 @@ HAVING SUM(
 
 -- --- Write safe ratios ---
 
-1.0 * SUM(failed_count)
-    / NULLIF(SUM(success_count) + SUM(failed_count), 0)
+-- (fragment/template from the book — not a runnable statement; kept as comment)
+-- 1.0 * SUM(failed_count)
+--     / NULLIF(SUM(success_count) + SUM(failed_count), 0)
 
 
 -- --- Choose a representative value deliberately ---

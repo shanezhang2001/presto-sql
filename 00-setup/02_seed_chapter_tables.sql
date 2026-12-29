@@ -89,3 +89,49 @@ DROP TABLE IF EXISTS large_fact;
 CREATE TABLE large_fact (join_key BIGINT, ds DATE);
 INSERT INTO large_fact VALUES
     (1, DATE '2026-09-15'), (1, DATE '2026-09-15'), (2, DATE '2026-09-15');
+
+DROP TABLE IF EXISTS orders_staging;
+CREATE TABLE orders_staging (
+    order_id BIGINT, customer_id BIGINT, amount DECIMAL(12, 2), ds VARCHAR
+);
+INSERT INTO orders_staging VALUES
+    (1, 101, 10.00, '2026-09-15'), (2, 102, 20.00, '2026-09-16');
+
+DROP TABLE IF EXISTS t;
+CREATE TABLE t (a BIGINT);
+INSERT INTO t VALUES (1), (NULL), (3);
+
+DROP TABLE IF EXISTS customer_daily;
+CREATE TABLE customer_daily (
+    customer_id BIGINT, order_date DATE, daily_amount DECIMAL(12, 2)
+);
+INSERT INTO customer_daily VALUES
+    (101, DATE '2026-09-15', 10.00), (101, DATE '2026-09-16', 15.50),
+    (102, DATE '2026-09-15', 20.00);
+
+DROP TABLE IF EXISTS records;
+CREATE TABLE records (record_id BIGINT, applied_codes ARRAY<VARCHAR>);
+INSERT INTO records VALUES (1, ARRAY['A', 'C']), (2, ARRAY['B']);
+
+DROP TABLE IF EXISTS regional_channel_counts;
+CREATE TABLE regional_channel_counts (
+    region VARCHAR, channel VARCHAR, order_count BIGINT
+);
+INSERT INTO regional_channel_counts VALUES
+    ('west', 'app', 3), ('west', 'web', 2), ('east', 'app', 1);
+
+DROP TABLE IF EXISTS metric_rows;
+CREATE TABLE metric_rows (metric_map MAP<VARCHAR, DOUBLE>);
+INSERT INTO metric_rows VALUES (MAP(ARRAY['clicks', 'views'], ARRAY[10.0, 100.0]));
+
+DROP TABLE IF EXISTS daily_region_totals;
+CREATE TABLE daily_region_totals (
+    ds VARCHAR, region VARCHAR, total_amount DECIMAL(12, 2)
+);
+
+DROP TABLE IF EXISTS daily_revenue_by_day;
+CREATE TABLE daily_revenue_by_day (
+    user_id BIGINT, ds VARCHAR, revenue DOUBLE
+);
+INSERT INTO daily_revenue_by_day VALUES
+    (1, '2026-10-09', 10.0), (1, '2026-10-08', 5.0), (2, '2026-10-09', 7.0);

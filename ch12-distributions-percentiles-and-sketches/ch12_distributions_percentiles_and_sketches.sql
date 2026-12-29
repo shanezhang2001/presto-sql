@@ -47,11 +47,12 @@ FROM distribution;
 
 -- --- Weighted percentiles ---
 
-APPROX_PERCENTILE(
-    metric_value,
-    TRY_CAST(observation_weight AS BIGINT),
-    0.50
-) AS weighted_median
+-- (fragment/template from the book — not a runnable statement; kept as comment)
+-- APPROX_PERCENTILE(
+--     metric_value,
+--     TRY_CAST(observation_weight AS BIGINT),
+--     0.50
+-- ) AS weighted_median
 
 
 -- --- Exact median from a frequency table ---
@@ -95,11 +96,12 @@ GROUP BY 1;
 -- --- Persist and merge distribution sketches ---
 
 -- Fine-grain storage
-CAST(TDIGEST_AGG(CAST(metric_value AS DOUBLE)) AS VARBINARY)
-    AS metric_tdigest
-
--- Coarser rollup
-CAST(
-    MERGE(CAST(metric_tdigest AS TDIGEST(DOUBLE)))
-    AS VARBINARY
-) AS merged_metric_tdigest
+-- (fragment/template from the book — not a runnable statement; kept as comment)
+-- CAST(TDIGEST_AGG(CAST(metric_value AS DOUBLE)) AS VARBINARY)
+--     AS metric_tdigest
+--
+-- -- Coarser rollup
+-- CAST(
+--     MERGE(CAST(metric_tdigest AS TDIGEST(DOUBLE)))
+--     AS VARBINARY
+-- ) AS merged_metric_tdigest

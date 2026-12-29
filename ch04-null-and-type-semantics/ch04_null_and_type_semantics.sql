@@ -76,7 +76,8 @@ FROM t;
 
 -- --- Implicit casts and their traps ---
 
-WHERE customer_id = CAST('101' AS INTEGER)
+-- (fragment/template from the book — not a runnable statement; kept as comment)
+-- WHERE customer_id = CAST('101' AS INTEGER)
 
 SELECT
     5 / 2 AS integer_division,

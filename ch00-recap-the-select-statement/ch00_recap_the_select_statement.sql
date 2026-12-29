@@ -134,22 +134,23 @@ ORDER BY 1;
 
 -- --- Start here: write order versus execution order ---
 
-SELECT ...      -- 5
-FROM ...        -- 1
-WHERE ...       -- 2
-GROUP BY ...    -- 3
-HAVING ...      -- 4
-ORDER BY ...    -- 6
-LIMIT ...       -- 7
+-- (fragment/template from the book — not a runnable statement; kept as comment)
+-- SELECT ...      -- 5
+-- FROM ...        -- 1
+-- WHERE ...       -- 2
+-- GROUP BY ...    -- 3
+-- HAVING ...      -- 4
+-- ORDER BY ...    -- 6
+-- LIMIT ...       -- 7
 
 
 -- --- Why execution order matters: aliases ---
 
--- Fails: total_amount is not visible to WHERE.
-SELECT region, SUM(amount) AS total_amount
-FROM orders
-WHERE total_amount > 20
-GROUP BY 1;
+-- Fails (intentional example, kept as comment): total_amount is not visible to WHERE.
+-- SELECT region, SUM(amount) AS total_amount
+-- FROM orders
+-- WHERE total_amount > 20
+-- GROUP BY 1;
 
 -- Works: ORDER BY sees the SELECT alias.
 SELECT region, SUM(amount) AS total_amount
@@ -311,6 +312,12 @@ FROM events
 CROSS JOIN UNNEST(tags) AS u(tag)
 ORDER BY 1, 2;
 
+WITH events(user_id, tags) AS (
+    VALUES
+        (1, ARRAY['a', 'b']),
+        (2, CAST(ARRAY[] AS ARRAY<VARCHAR>)),
+        (3, CAST(NULL AS ARRAY<VARCHAR>))
+)
 SELECT user_id, tag
 FROM events
 CROSS JOIN UNNEST(COALESCE(tags, ARRAY[CAST(NULL AS VARCHAR)])) AS u(tag)

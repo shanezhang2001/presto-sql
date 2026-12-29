@@ -160,7 +160,37 @@ SELECT
         AS metric_mismatches
 FROM paired;
 
--- Builds on the paired CTE from step 2.
+-- Builds on the paired CTE from step 2 (repeated so this runs standalone).
+WITH diff_keys AS (
+    SELECT record_id
+    FROM (
+        SELECT record_id, region, category, status, metric_value
+        FROM test_output
+        WHERE ds = '2026-09-15'
+        EXCEPT
+        SELECT record_id, region, category, status, metric_value
+        FROM production_output
+        WHERE ds = '2026-09-15'
+    )
+),
+paired AS (
+    SELECT
+        t.region AS test_region,
+        p.region AS production_region,
+        t.category AS test_category,
+        p.category AS production_category,
+        t.status AS test_status,
+        p.status AS production_status,
+        t.metric_value AS test_metric,
+        p.metric_value AS production_metric
+    FROM diff_keys k
+    JOIN test_output t
+        ON t.record_id = k.record_id
+        AND t.ds = '2026-09-15'
+    JOIN production_output p
+        ON p.record_id = k.record_id
+        AND p.ds = '2026-09-15'
+)
 SELECT test_region, production_region, COUNT(*) AS row_count
 FROM paired
 WHERE test_region IS DISTINCT FROM production_region

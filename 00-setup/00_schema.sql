@@ -17,6 +17,7 @@ CREATE TABLE orders (
     channel     VARCHAR,
     status      VARCHAR,
     amount      DECIMAL(12, 2),
+    update_ts   TIMESTAMP,
     ds          DATE
 );
 
@@ -28,6 +29,8 @@ CREATE TABLE events (
     values_array   ARRAY<DOUBLE>,
     items          ARRAY<ROW(name VARCHAR, qty BIGINT, amount DECIMAL(12, 2))>,
     attributes_map MAP<VARCHAR, VARCHAR>,
+    status         VARCHAR,
+    category       VARCHAR,
     ds             DATE
 );
 
@@ -37,5 +40,6 @@ CREATE TABLE customers (
     name        VARCHAR,
     region      VARCHAR,
     segment     VARCHAR,
+    update_ts   TIMESTAMP,
     ds          DATE
 );

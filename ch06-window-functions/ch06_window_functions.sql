@@ -118,10 +118,11 @@ ORDER BY day;
 
 -- --- Deterministic ordering needs a unique tiebreaker ---
 
-ROW_NUMBER() OVER (
-    PARTITION BY region
-    ORDER BY amount DESC, order_id
-) AS row_position
+-- (fragment/template from the book — not a runnable statement; kept as comment)
+-- ROW_NUMBER() OVER (
+--     PARTITION BY region
+--     ORDER BY amount DESC, order_id
+-- ) AS row_position
 
 
 -- --- Create a dense date series ---

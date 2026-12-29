@@ -10,6 +10,7 @@
 
 -- --- Table partitions and sub-partitions ---
 
+DROP TABLE IF EXISTS orders;
 CREATE TABLE orders (
     order_id BIGINT,
     customer_id BIGINT,
@@ -35,7 +36,8 @@ GROUP BY 1;
 
 -- --- Sub-partitioning ---
 
-WITH (partitioned_by = ARRAY['ds', 'region'])
+-- (fragment/template from the book — not a runnable statement; kept as comment)
+-- WITH (partitioned_by = ARRAY['ds', 'region'])
 
 
 -- --- The drawback: partitioning is fixed at creation ---
@@ -96,7 +98,7 @@ INSERT INTO daily_region_totals
 SELECT '2026-09-15' AS ds, region, SUM(amount) AS total_amount
 FROM orders
 WHERE ds = '2026-09-15'
-GROUP BY 1;
+GROUP BY 1, 2;
 
 
 -- --- Backfill-safe queries ---
@@ -108,7 +110,7 @@ INSERT INTO daily_region_totals
 SELECT '2026-09-15' AS ds, region, SUM(amount) AS total_amount
 FROM orders
 WHERE ds = '2026-09-15'
-GROUP BY 1;
+GROUP BY 1, 2;
 
 
 -- --- Reading query plans ---
@@ -137,28 +139,30 @@ LIMIT 100;
 
 -- --- Handle null-key skew in outer joins ---
 
-LEFT JOIN dimension_table d
-    ON NULLIF(f.entity_id, 0) = d.entity_id
+-- (fragment/template from the book — not a runnable statement; kept as comment)
+-- LEFT JOIN dimension_table d
+--     ON NULLIF(f.entity_id, 0) = d.entity_id
 
 
 -- --- Salt a hot non-null key ---
 
-WITH fact_salted AS (
-    SELECT
-        *,
-        CAST(FLOOR(RANDOM() * 10) AS INTEGER) AS salt
-    FROM large_fact
-),
-dimension_salted AS (
-    SELECT d.*, salt
-    FROM unique_dimension d
-    CROSS JOIN UNNEST(SEQUENCE(0, 9)) AS u(salt)
-)
-SELECT ...
-FROM fact_salted f
-JOIN dimension_salted d
-    ON f.join_key = d.join_key
-    AND f.salt = d.salt;
+-- (template from the book — SELECT ... is a placeholder; kept as comment)
+-- WITH fact_salted AS (
+--     SELECT
+--         *,
+--         CAST(FLOOR(RANDOM() * 10) AS INTEGER) AS salt
+--     FROM large_fact
+-- ),
+-- dimension_salted AS (
+--     SELECT d.*, salt
+--     FROM unique_dimension d
+--     CROSS JOIN UNNEST(SEQUENCE(0, 9)) AS u(salt)
+-- )
+-- SELECT ...
+-- FROM fact_salted f
+-- JOIN dimension_salted d
+--     ON f.join_key = d.join_key
+--     AND f.salt = d.salt;
 
 
 -- --- Complex-type performance ---
@@ -177,7 +181,7 @@ SELECT
     ))) AS expensive_items
 FROM events
 WHERE ds = '2026-11-18'
-GROUP BY 1
+GROUP BY 1;
 
 -- Presto session property: "pushdown_subfields_from_lambda_enabled": "true"
 SELECT
@@ -191,4 +195,4 @@ SELECT
     ))) AS expensive_items
 FROM events
 WHERE ds = '2026-11-18'
-GROUP BY 1
+GROUP BY 1;

@@ -16,8 +16,8 @@
 Use Presto/Trino (e.g. Trino in Docker: `docker run --name trino -d -p 8080:8080
 trinodb/trino:latest`, then the query UI at http://localhost:8080), or Amazon
 Athena. Run the three 00-setup scripts in order, then any chapter .sql.
-Most examples are self-contained (inline VALUES). Some blocks are expression
-fragments rather than full statements, and many use Presto-only functions
-(`ELEMENT_AT`, `APPROX_PERCENTILE`, `TRANSFORM`, `CHECKSUM`, …), so the
-chapter files do not all run unchanged in DuckDB/PostgreSQL — that is the
-book's dialect, kept verbatim.
+Most examples are self-contained (inline VALUES). Book fragments/templates
+are kept as comments. Many statements use Presto-only functions
+(`TRANSFORM`, `CHECKSUM`, sketches, …), so the chapter files do not all run
+unchanged in DuckDB/PostgreSQL — that is the book's dialect, kept verbatim.
+See VERIFICATION.md for exact pass counts and DuckDB adaptations.

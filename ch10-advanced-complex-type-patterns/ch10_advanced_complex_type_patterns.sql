@@ -30,28 +30,30 @@ WHERE CONTAINS(MAP_KEYS(metric_map), requested_key);
 
 -- --- Build and aggregate sparse feature maps ---
 
-MAP_FROM_ENTRIES(
-    TRANSFORM(
-        FILTER(MAP_KEYS(raw_feature_map), key -> CONTAINS(allowed_keys, key)),
-        key -> ROW(
-            key,
-            CAST(ELEMENT_AT(raw_feature_map, key) AS DOUBLE)
-        )
-    )
-) AS selected_feature_map
-
-MAP_UNION_SUM(selected_feature_map) AS feature_total_by_key
+-- (fragment/template from the book — not a runnable statement; kept as comment)
+-- MAP_FROM_ENTRIES(
+--     TRANSFORM(
+--         FILTER(MAP_KEYS(raw_feature_map), key -> CONTAINS(allowed_keys, key)),
+--         key -> ROW(
+--             key,
+--             CAST(ELEMENT_AT(raw_feature_map, key) AS DOUBLE)
+--         )
+--     )
+-- ) AS selected_feature_map
+--
+-- MAP_UNION_SUM(selected_feature_map) AS feature_total_by_key
 
 
 -- --- Normalize keys and values without unnesting ---
 
-TRANSFORM_VALUES(
-    TRANSFORM_KEYS(
-        status_by_code,
-        (code, value) -> CAST(code AS VARCHAR)
-    ),
-    (code, value) -> LOWER(TRIM(value))
-) AS normalized_status_by_code
+-- (fragment/template from the book — not a runnable statement; kept as comment)
+-- TRANSFORM_VALUES(
+--     TRANSFORM_KEYS(
+--         status_by_code,
+--         (code, value) -> CAST(code AS VARCHAR)
+--     ),
+--     (code, value) -> LOWER(TRIM(value))
+-- ) AS normalized_status_by_code
 
 
 -- --- Keep array position with WITH ORDINALITY ---
@@ -67,42 +69,41 @@ CROSS JOIN UNNEST(values_array)
 
 -- --- Use a typed ROW as REDUCE state ---
 
-REDUCE(
-    candidates,
-    CAST(
-        ROW(-1, CAST(NULL AS VARCHAR))
-        AS ROW(priority INTEGER, selected_value VARCHAR)
-    ),
-    (best, candidate) ->
-        IF(candidate.priority > best.priority, candidate, best),
-    best -> best.selected_value
-) AS highest_priority_value
+-- (fragment/template from the book — not a runnable statement; kept as comment)
+-- REDUCE(
+--     candidates,
+--     CAST(
+--         ROW(-1, CAST(NULL AS VARCHAR))
+--         AS ROW(priority INTEGER, selected_value VARCHAR)
+--     ),
+--     (best, candidate) ->
+--         IF(candidate.priority > best.priority, candidate, best),
+--     best -> best.selected_value
+-- ) AS highest_priority_value
 
 
 -- --- Normalize MAP<key, ARRAY<ROW>> into ARRAY<ROW> ---
 
-FLATTEN(
-    TRANSFORM(
-        MAP_ENTRIES(items_by_group),
-        entry -> TRANSFORM(
-            entry[2],
-            item -> CAST(
-                ROW(entry[1], item.item_id, item.score)
-                AS ROW(group_key VARCHAR, item_id BIGINT, score DOUBLE)
-            )
-        )
-    )
-) AS normalized_items
+-- (fragment/template from the book — not a runnable statement; kept as comment)
+-- FLATTEN(
+--     TRANSFORM(
+--         MAP_ENTRIES(items_by_group),
+--         entry -> TRANSFORM(
+--             entry[2],
+--             item -> CAST(
+--                 ROW(entry[1], item.item_id, item.score)
+--                 AS ROW(group_key VARCHAR, item_id BIGINT, score DOUBLE)
+--             )
+--         )
+--     )
+-- ) AS normalized_items
 
 
 -- --- Build dense rolling-window maps with MAP_AGG, SEQUENCE, and TRANSFORM ---
 
-WITH daily_revenue_by_day AS (
-    -- one row per (user_id, ds); ds is VARCHAR formatted 'YYYY-MM-DD'
-    SELECT user_id, ds, revenue
-    FROM daily_revenue_by_day
-),
-revenue_history AS (
+-- daily_revenue_by_day: one row per (user_id, ds); ds is VARCHAR 'YYYY-MM-DD'
+-- (seeded in 00-setup/02_seed_chapter_tables.sql)
+WITH revenue_history AS (
     SELECT
         user_id,
         MAP_AGG(ds, revenue) AS revenue_by_day
@@ -132,4 +133,5 @@ SELECT
     ) AS revenue_last_14d
 FROM revenue_history AS h;
 
-MAP_CONCAT(revenue_window_map, cost_window_map) AS metrics_window_14d
+-- (fragment/template from the book — not a runnable statement; kept as comment)
+-- MAP_CONCAT(revenue_window_map, cost_window_map) AS metrics_window_14d
