@@ -1,0 +1,35 @@
+-- Seed data for the neutral sample schema. Run after 00_schema.sql.
+-- Deterministic synthetic rows (not book-exact numbers; chapter examples
+-- that print exact output carry their inputs inline as VALUES).
+-- Idempotent with 00_schema.sql (tables are dropped and recreated there).
+
+INSERT INTO customers VALUES
+    (101, 'Ann', 'west', 'consumer', DATE '2026-11-20'),
+    (102, 'Bo',  'east', 'consumer', DATE '2026-11-20'),
+    (103, 'Cy',  'west', 'business', DATE '2026-11-20'),
+    (104, 'Di',  'east', 'business', DATE '2026-11-20');
+
+INSERT INTO orders VALUES
+    (1, 101, TIMESTAMP '2026-11-18 09:15:00', 'west', 'app', 'completed', 10.00, DATE '2026-11-18'),
+    (2, 102, TIMESTAMP '2026-11-18 11:40:00', 'east', 'web', 'completed', 20.00, DATE '2026-11-18'),
+    (3, 103, TIMESTAMP '2026-11-19 08:05:00', 'west', 'app', 'completed', 30.00, DATE '2026-11-19'),
+    (4, 101, TIMESTAMP '2026-11-19 14:22:00', 'west', 'web', 'refunded',  15.50, DATE '2026-11-19'),
+    (5, 104, TIMESTAMP '2026-11-20 10:31:00', 'east', 'app', 'completed', 42.75, DATE '2026-11-20'),
+    (6, 102, TIMESTAMP '2026-11-20 16:48:00', 'east', 'app', 'pending',   99.99, DATE '2026-11-20');
+
+INSERT INTO events VALUES
+    (101, TIMESTAMP '2026-11-20 09:00:00', 'click',
+     ARRAY[1.0, 2.0, 3.0],
+     ARRAY[CAST(ROW('widget', 2, 9.99) AS ROW(name VARCHAR, qty BIGINT, amount DECIMAL(12, 2)))],
+     MAP(ARRAY['source', 'device'], ARRAY['app', 'ios']),
+     DATE '2026-11-20'),
+    (102, TIMESTAMP '2026-11-20 09:05:00', 'purchase',
+     ARRAY[20.0],
+     ARRAY[CAST(ROW('gadget', 1, 20.00) AS ROW(name VARCHAR, qty BIGINT, amount DECIMAL(12, 2)))],
+     MAP(ARRAY['source', 'device'], ARRAY['web', 'android']),
+     DATE '2026-11-20'),
+    (103, TIMESTAMP '2026-11-20 09:10:00', 'click',
+     CAST(ARRAY[] AS ARRAY<DOUBLE>),
+     CAST(ARRAY[] AS ARRAY<ROW(name VARCHAR, qty BIGINT, amount DECIMAL(12, 2))>),
+     MAP(ARRAY['source'], ARRAY['app']),
+     DATE '2026-11-20');
