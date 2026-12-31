@@ -77,6 +77,7 @@ LEFT JOIN unique_customers c
 
 -- --- Idempotent pipeline pattern ---
 
+INSERT INTO orders (order_id, customer_id, order_ts, region, channel, status, amount, ds)
 WITH latest AS (
     SELECT *
     FROM (
@@ -90,6 +91,5 @@ WITH latest AS (
     )
     WHERE rn = 1
 )
-INSERT INTO orders (order_id, customer_id, order_ts, region, channel, status, amount, ds)
 SELECT order_id, customer_id, order_ts, region, channel, status, amount, ds
 FROM latest;

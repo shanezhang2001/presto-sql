@@ -1,44 +1,30 @@
-# Verification — 2026-12-29 (DuckDB, Presto adaptations)
+# Verification — 2026-12-30 (real PrestoDB + Trino)
 
-Method: fresh DuckDB per chapter; run `00-setup/00_schema.sql`,
-`01_seed_data.sql`, `02_seed_chapter_tables.sql`, then the chapter file,
-statement by statement.
+Method: statement-by-statement via HTTP API, catalog `memory`.
+Primary run: fresh schema per chapter, all three `00-setup` files, then
+the chapter. Sequential run: one schema, setup then ch00→ch14 in order
+(reader order). Setup counted once in totals. Book fragments/templates
+and intentional-failure examples are comments, not counted.
 
-- Setup: **65/65 statements pass**.
-- Chapters: **117/144 executable statements pass** in DuckDB with the
-  adaptations below. The other 27 are Presto/Trino-only (listed below) —
-  they are the book's dialect, kept verbatim, and need Presto/Trino/Athena.
-- Book fragments/templates and one intentional-failure example are kept as
-  comments (marked "fragment/template from the book"), not counted above.
+- **PrestoDB 0.300: 209/209 pass** (setup 65/65, chapters 144/144),
+  primary and sequential.
+- **Trino 484: 209/209 pass** (setup 65/65, chapters 144/144),
+  primary and sequential.
 
-## DuckDB adaptations used by the verifier (repo SQL stays Presto)
-- `ARRAY<T>` → `T[]`; `ARRAY<ROW(...)>` → `STRUCT(...)[]`; `MAP<K,V>` → `MAP(K,V)`
-- `DATE_ADD('day', n, x)` → `x + INTERVAL (n) DAY`
-- `DATE_FORMAT(x,'%Y-%m-%d')` → `strftime(x,'%Y-%m-%d')`
-- `APPROX_PERCENTILE` → `approx_quantile`; `APPROX_DISTINCT` → `approx_count_distinct`
-- `ELEMENT_AT(arr, i)` → `arr[i]`; `SEQUENCE(a,b)` → `range(a,b+1)`
-- `WITH (partitioned_by = ...)` table property dropped
+Per file (both engines): setup 6+3+56; ch00 33/33, ch01 4/4, ch02 5/5,
+ch03 8/8, ch04 13/13, ch05 5/5, ch06 7/7, ch07 6/6, ch08 7/7,
+ch09 16/16, ch10 4/4, ch11 5/5, ch12 6/6, ch13 17/17, ch14 8/8.
 
-## Remaining Presto-only items (27 statements)
-- Lambda array functions: TRANSFORM, FILTER, ANY_MATCH, REDUCE, MAP_FILTER,
-  TRANSFORM_KEYS/VALUES, FLATTEN (ch00, ch09, ch10, ch13)
-- ARRAY_SUM, ARRAYS_OVERLAP, SLICE, MAP_AGG, MAP_FROM_ENTRIES, MAP_CONCAT,
-  multi-array / map UNNEST (ch07, ch09, ch10, ch12 HISTOGRAM)
-- Sketches: TDIGEST_AGG/QUANTILE_AT_VALUE, APPROX_SET, HyperLogLog MERGE
-  (ch12, incl. daily_customer_sketches sketch table)
-- FROM_UNIXTIME/DATE_PARSE/DATE_FORMAT %i, JSON_PARSE/JSON_EXTRACT_SCALAR,
-  HMAC_SHA256, DAY_OF_WEEK, SEQUENCE(date,...) (ch00, ch06, ch11)
-- CHECKSUM (ch14), EXPLAIN (TYPE DISTRIBUTED) (ch13)
-- Assumed production schema: events.client / events.orders struct array (ch13)
-
-## Bugs fixed in this pass
-- Seed: added orders_staging, t, customer_daily, records,
-  regional_channel_counts, metric_rows, daily_region_totals,
-  daily_revenue_by_day; added orders.update_ts, customers.update_ts,
-  events.status, events.category.
-- ch00/ch14: standalone examples now repeat their CTE (events, paired).
-- ch05: INSERT INTO orders now names its columns.
-- ch10: removed self-referencing daily_revenue_by_day CTE (seeded table).
-- ch13: DROP TABLE IF EXISTS before recreating orders; GROUP BY 1 → 1,2 in
-  daily_region_totals inserts (region was ungrouped); added two missing
-  semicolons.
+## Fixes from the 159/209 audit (both engines)
+- Setup `ds` DATE → VARCHAR partition key, matching book DDL (22 stmts).
+- `partitioned_by` / `DELETE` / `DROP COLUMN` (and PrestoDB memory
+  `ADD/RENAME COLUMN`): production form kept in comments, runnable
+  memory-catalog equivalent next to it (18 cascade + 3).
+- Real bugs: `INSERT … WITH` order (ch05); `ARRAY_SUM` → `REDUCE`
+  (Trino lacks it); `LEFT JOIN UNNEST` → `CROSS JOIN UNNEST` with
+  empty-array guard (PrestoDB rejects left-join form); subquery-in-VALUES
+  → precomputed CTE (ch09 ×2); bare columns → inline VALUES (ch11);
+  `QUANTILE_AT_VALUE` on `QDIGEST_AGG` (both engines; TDIGEST form is
+  PrestoDB-only there); `daily_customer_sketches` now created (ch12);
+  seed `events.items` gained `status`, `events` gained `client`/`orders`
+  for ch13; `CAST(SUM(amount) AS DECIMAL(12,2))` on typed inserts (ch13).

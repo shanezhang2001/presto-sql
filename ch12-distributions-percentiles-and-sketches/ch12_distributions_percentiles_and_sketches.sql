@@ -27,11 +27,13 @@ SELECT
 FROM measurements;
 
 
--- --- Find a value's percentile rank with TDIGEST_AGG ---
+-- --- Find a value's percentile rank with a digest sketch ---
+-- QDIGEST_AGG + QUANTILE_AT_VALUE works on both PrestoDB and Trino
+-- (TDIGEST_AGG there is PrestoDB-only for QUANTILE_AT_VALUE).
 
 WITH distribution AS (
     SELECT
-        TDIGEST_AGG(CAST(metric_value AS DOUBLE)) AS metric_digest
+        QDIGEST_AGG(CAST(metric_value AS DOUBLE)) AS metric_digest
     FROM measurements
     WHERE metric_value IS NOT NULL
 )
@@ -76,6 +78,8 @@ WHERE frequency >= ABS(rk_asc - rk_desc);
 -- --- Approximate distinct counts with HyperLogLog ---
 
 -- Store a daily sketch.
+-- (DROP TABLE IF EXISTS daily_customer_sketches first if re-running.)
+CREATE TABLE daily_customer_sketches AS
 SELECT
     ds,
     region,

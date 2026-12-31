@@ -223,13 +223,15 @@ LIMIT 5;
 -- --- Recap: DDL — create, insert, delete, alter ---
 
 -- 1. Definition only: declare the columns, pick ds as the partition key.
+-- Production (Hive/Iceberg): add WITH (partitioned_by = ARRAY['ds']).
+-- Codespaces/Docker memory catalog does not support partitioned_by,
+-- so the runnable form below omits it; ds filtering works the same.
 CREATE TABLE orders_daily (
     order_id BIGINT,
     customer_id BIGINT,
     amount DECIMAL(12, 2),
     ds VARCHAR
-)
-WITH (partitioned_by = ARRAY['ds']);
+);
 
 -- 2. CTAS: create from a query — copies the query's shape and its data.
 CREATE TABLE orders_backfill AS
@@ -246,13 +248,28 @@ SELECT order_id, customer_id, amount, ds
 FROM orders_staging
 WHERE ds = '2026-09-16';
 
-DELETE FROM orders_daily
-WHERE ds = '2026-09-16';
+-- Production: DELETE FROM orders_daily WHERE ds = '2026-09-16';
+-- Memory catalog does not support DELETE; runnable equivalent keeps
+-- the surviving rows in a new table (then swap names in production).
+CREATE TABLE orders_daily_kept AS
+SELECT * FROM orders_daily WHERE ds <> '2026-09-16';
 
 ALTER TABLE orders_daily RENAME TO orders_daily_old;
-ALTER TABLE orders_daily_old ADD COLUMN channel VARCHAR;
-ALTER TABLE orders_daily_old RENAME COLUMN channel TO sales_channel;
-ALTER TABLE orders_daily_old DROP COLUMN sales_channel;
+-- Production: ALTER TABLE orders_daily_old ADD COLUMN channel VARCHAR;
+--             ALTER TABLE orders_daily_old RENAME COLUMN channel TO sales_channel;
+-- Memory catalog does not support ADD/RENAME COLUMN on PrestoDB;
+-- runnable equivalents rebuild with the new column shape:
+CREATE TABLE orders_daily_v2 AS
+SELECT *, CAST(NULL AS VARCHAR) AS channel FROM orders_daily_old;
+
+CREATE TABLE orders_daily_v3 AS
+SELECT order_id, customer_id, amount, ds, channel AS sales_channel
+FROM orders_daily_v2;
+-- Production: ALTER TABLE orders_daily_old DROP COLUMN sales_channel;
+-- Memory catalog does not support DROP COLUMN; runnable equivalent
+-- projects only the columns to keep:
+CREATE TABLE orders_daily_final AS
+SELECT order_id, customer_id, amount, ds FROM orders_daily_v3;
 
 
 -- --- Recap: partition keys — ds, ts, and cardinality ---

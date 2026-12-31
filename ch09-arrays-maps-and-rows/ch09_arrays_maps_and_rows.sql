@@ -44,10 +44,17 @@ CROSS JOIN UNNEST(values_array) AS u(value);
 
 -- --- Preserve the parent row for null or empty arrays ---
 
+-- CROSS JOIN UNNEST with an empty-array guard works on both PrestoDB
+-- and Trino (LEFT JOIN UNNEST ... ON TRUE is Trino-only).
 SELECT e.entity_id, u.value
 FROM events e
-LEFT JOIN UNNEST(e.values_array) AS u(value)
-    ON TRUE;
+CROSS JOIN UNNEST(
+    CASE
+        WHEN e.values_array IS NOT NULL AND CARDINALITY(e.values_array) > 0
+            THEN e.values_array
+        ELSE CAST(ARRAY[NULL] AS ARRAY<DOUBLE>)
+    END
+) AS u(value);
 
 
 -- --- Pair multiple arrays by position ---
@@ -63,8 +70,9 @@ FROM UNNEST(
 
 SELECT
     entity_id,
-    ARRAY_SUM(
-        TRANSFORM(items, item -> COALESCE(item.amount, 0))
+    REDUCE(
+        TRANSFORM(items, item -> CAST(COALESCE(item.amount, 0) AS DOUBLE)),
+        0.0, (s, x) -> s + x, s -> s
     ) AS total_item_amount,
     ANY_MATCH(items, item -> item.status = 'completed')
         AS has_completed_item
@@ -95,21 +103,27 @@ FROM classified;
 
 -- --- Cap array and map cardinality before you explode them ---
 
-WITH events(event_id, tags) AS (
-    VALUES
-        (1, ARRAY['a', 'b', 'c']),
-        (2, (SELECT ARRAY_AGG(CAST(x AS VARCHAR))
-             FROM UNNEST(SEQUENCE(1, 5000)) AS t(x)))
+WITH big_tags AS (
+    SELECT ARRAY_AGG(CAST(x AS VARCHAR)) AS tags
+    FROM UNNEST(SEQUENCE(1, 5000)) AS t(x)
+),
+events(event_id, tags) AS (
+    SELECT 1, ARRAY['a', 'b', 'c']
+    UNION ALL
+    SELECT 2, tags FROM big_tags
 )
 SELECT event_id, CARDINALITY(tags) AS n_tags
 FROM events
 WHERE CARDINALITY(tags) >= 1000;
 
-WITH events(event_id, tags) AS (
-    VALUES
-        (1, ARRAY['a', 'b', 'c']),
-        (2, (SELECT ARRAY_AGG(CAST(x AS VARCHAR))
-             FROM UNNEST(SEQUENCE(1, 5000)) AS t(x)))
+WITH big_tags AS (
+    SELECT ARRAY_AGG(CAST(x AS VARCHAR)) AS tags
+    FROM UNNEST(SEQUENCE(1, 5000)) AS t(x)
+),
+events(event_id, tags) AS (
+    SELECT 1, ARRAY['a', 'b', 'c']
+    UNION ALL
+    SELECT 2, tags FROM big_tags
 )
 SELECT COUNT(*) AS rows_after_cap
 FROM events

@@ -12,7 +12,14 @@ SELECT
     DATE(DATE_PARSE(date_text, '%Y-%m-%d')) AS parsed_date,
     DATE_FORMAT(event_ts, '%Y-%m-%d %H:%i:%s') AS display_time,
     DATE_DIFF('day', start_date, end_date) AS elapsed_days,
-    DATE_TRUNC('quarter', event_ts) AS quarter_start;
+    DATE_TRUNC('quarter', event_ts) AS quarter_start
+FROM (
+    VALUES (
+        1757937600, '2026-09-15',
+        TIMESTAMP '2026-09-15 10:30:00',
+        DATE '2026-09-01', DATE '2026-09-15'
+    )
+) AS t(created_epoch_seconds, date_text, event_ts, start_date, end_date);
 
 
 -- --- String parsing ---

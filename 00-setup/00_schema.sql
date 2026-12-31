@@ -18,7 +18,7 @@ CREATE TABLE orders (
     status      VARCHAR,
     amount      DECIMAL(12, 2),
     update_ts   TIMESTAMP,
-    ds          DATE
+    ds          VARCHAR  -- partition key, 'YYYY-MM-DD' string (book convention)
 );
 
 DROP TABLE IF EXISTS events;
@@ -27,11 +27,13 @@ CREATE TABLE events (
     event_ts       TIMESTAMP,
     event_type     VARCHAR,
     values_array   ARRAY<DOUBLE>,
-    items          ARRAY<ROW(name VARCHAR, qty BIGINT, amount DECIMAL(12, 2))>,
+    items          ARRAY<ROW(name VARCHAR, qty BIGINT, amount DECIMAL(12, 2), status VARCHAR)>,
     attributes_map MAP<VARCHAR, VARCHAR>,
     status         VARCHAR,
     category       VARCHAR,
-    ds             DATE
+    client         VARCHAR,
+    orders         ARRAY<ROW(is_on_sale BOOLEAN, unit_price DOUBLE)>,
+    ds             VARCHAR
 );
 
 DROP TABLE IF EXISTS customers;
@@ -41,5 +43,5 @@ CREATE TABLE customers (
     region      VARCHAR,
     segment     VARCHAR,
     update_ts   TIMESTAMP,
-    ds          DATE
+    ds          VARCHAR  -- partition key, 'YYYY-MM-DD' string (book convention)
 );

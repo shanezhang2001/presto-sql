@@ -20,8 +20,10 @@ CREATE TABLE orders (
     status VARCHAR,
     amount DECIMAL(12, 2),
     ds VARCHAR
-)
-WITH (partitioned_by = ARRAY['ds']);
+);
+-- Production (Hive/Iceberg): add WITH (partitioned_by = ARRAY['ds'])
+-- before the semicolon. The memory catalog in Codespaces/Docker does
+-- not support partitioned_by; ds filtering below works the same.
 
 INSERT INTO orders
 SELECT
@@ -55,8 +57,8 @@ CREATE TABLE orders (
     status VARCHAR,
     amount DECIMAL(12, 2),
     ds VARCHAR
-)
-WITH (partitioned_by = ARRAY['ds', 'region']);
+);
+-- Production: WITH (partitioned_by = ARRAY['ds', 'region']) — see note above.
 
 -- 3. Copy the data over, then drop the old table once validated.
 INSERT INTO orders
@@ -95,7 +97,8 @@ GROUP BY 1;
 
 -- Today's run: read only today's input, write only today's output.
 INSERT INTO daily_region_totals
-SELECT '2026-09-15' AS ds, region, SUM(amount) AS total_amount
+SELECT '2026-09-15' AS ds, region,
+    CAST(SUM(amount) AS DECIMAL(12, 2)) AS total_amount
 FROM orders
 WHERE ds = '2026-09-15'
 GROUP BY 1, 2;
@@ -104,10 +107,15 @@ GROUP BY 1, 2;
 -- --- Backfill-safe queries ---
 
 -- Overwrite one full partition, never append or partially update.
-DELETE FROM daily_region_totals WHERE ds = '2026-09-15';
+-- Production: DELETE FROM daily_region_totals WHERE ds = '2026-09-15';
+-- Memory catalog does not support DELETE; runnable equivalent:
+CREATE TABLE daily_region_totals_kept AS
+SELECT * FROM daily_region_totals WHERE ds <> '2026-09-15';
+-- Production then swaps daily_region_totals_kept into place.
 
 INSERT INTO daily_region_totals
-SELECT '2026-09-15' AS ds, region, SUM(amount) AS total_amount
+SELECT '2026-09-15' AS ds, region,
+    CAST(SUM(amount) AS DECIMAL(12, 2)) AS total_amount
 FROM orders
 WHERE ds = '2026-09-15'
 GROUP BY 1, 2;
@@ -189,10 +197,13 @@ SELECT
     -- TRANSFORM, then look for TRUE: same NULL semantics as ANY_MATCH
     COUNT_IF(CONTAINS(TRANSFORM(orders, c -> c.is_on_sale), TRUE)) AS onsale_orders,
     -- TRANSFORM to 1/0 and sum: a NULL price counts 0, just as FILTER drops it
-    SUM(ARRAY_SUM(TRANSFORM(
-        COALESCE(orders, ARRAY[]),
-        c -> IF(c.unit_price > 100, 1, 0)
-    ))) AS expensive_items
+    SUM(REDUCE(
+        TRANSFORM(
+            COALESCE(orders, ARRAY[]),
+            c -> IF(c.unit_price > 100, 1, 0)
+        ),
+        0, (s, x) -> s + x, s -> s
+    )) AS expensive_items
 FROM events
 WHERE ds = '2026-11-18'
 GROUP BY 1;

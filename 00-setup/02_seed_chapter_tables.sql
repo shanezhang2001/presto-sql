@@ -10,39 +10,39 @@ CREATE TABLE staging_orders (
     order_id BIGINT, customer_id BIGINT, order_ts TIMESTAMP,
     region VARCHAR, channel VARCHAR, status VARCHAR,
     amount DECIMAL(12, 2), raw_amount VARCHAR, raw_ds VARCHAR,
-    update_ts TIMESTAMP, ds DATE
+    update_ts TIMESTAMP, ds VARCHAR
 );
 INSERT INTO staging_orders VALUES
-    (1, 101, TIMESTAMP '2026-09-15 09:00:00', 'west', 'app', 'completed', 10.00, '10.00', '2026-09-15', TIMESTAMP '2026-09-15 10:00:00', DATE '2026-09-15'),
-    (1, 101, TIMESTAMP '2026-09-15 09:00:00', 'west', 'app', 'completed', 10.00, '10.00', '2026-09-15', TIMESTAMP '2026-09-15 11:00:00', DATE '2026-09-15'),
-    (2, 102, TIMESTAMP '2026-09-15 12:00:00', 'east', 'web', 'completed', 20.00, 'bad',   '2026-09-15', TIMESTAMP '2026-09-15 12:30:00', DATE '2026-09-15');
+    (1, 101, TIMESTAMP '2026-09-15 09:00:00', 'west', 'app', 'completed', 10.00, '10.00', '2026-09-15', TIMESTAMP '2026-09-15 10:00:00', '2026-09-15'),
+    (1, 101, TIMESTAMP '2026-09-15 09:00:00', 'west', 'app', 'completed', 10.00, '10.00', '2026-09-15', TIMESTAMP '2026-09-15 11:00:00', '2026-09-15'),
+    (2, 102, TIMESTAMP '2026-09-15 12:00:00', 'east', 'web', 'completed', 20.00, 'bad',   '2026-09-15', TIMESTAMP '2026-09-15 12:30:00', '2026-09-15');
 
 DROP TABLE IF EXISTS test_output;
 CREATE TABLE test_output (
     record_id BIGINT, region VARCHAR, category VARCHAR, status VARCHAR,
-    metric_value DOUBLE, amount DECIMAL(12, 2), customer_id BIGINT, ds DATE
+    metric_value DOUBLE, amount DECIMAL(12, 2), customer_id BIGINT, ds VARCHAR
 );
 INSERT INTO test_output VALUES
-    (1, 'west', 'a', 'completed', 10.0, 10.00, 101, DATE '2026-09-15'),
-    (2, 'east', 'b', 'completed', 20.0, 20.00, 102, DATE '2026-09-15');
+    (1, 'west', 'a', 'completed', 10.0, 10.00, 101, '2026-09-15'),
+    (2, 'east', 'b', 'completed', 20.0, 20.00, 102, '2026-09-15');
 
 DROP TABLE IF EXISTS production_output;
 CREATE TABLE production_output (
     record_id BIGINT, region VARCHAR, category VARCHAR, status VARCHAR,
-    metric_value DOUBLE, amount DECIMAL(12, 2), customer_id BIGINT, ds DATE
+    metric_value DOUBLE, amount DECIMAL(12, 2), customer_id BIGINT, ds VARCHAR
 );
 INSERT INTO production_output VALUES
-    (1, 'west', 'a', 'completed', 10.0, 10.00, 101, DATE '2026-09-15'),
-    (2, 'east', 'b', 'completed', 20.0, 20.00, 102, DATE '2026-09-15');
+    (1, 'west', 'a', 'completed', 10.0, 10.00, 101, '2026-09-15'),
+    (2, 'east', 'b', 'completed', 20.0, 20.00, 102, '2026-09-15');
 
 DROP TABLE IF EXISTS orders_enriched;
 CREATE TABLE orders_enriched (
     order_id BIGINT, customer_id BIGINT, region VARCHAR,
-    amount DECIMAL(12, 2), ds DATE
+    amount DECIMAL(12, 2), ds VARCHAR
 );
 INSERT INTO orders_enriched VALUES
-    (1, 101, 'west', 10.00, DATE '2026-09-15'),
-    (2, 102, 'east', 20.00, DATE '2026-09-15');
+    (1, 101, 'west', 10.00, '2026-09-15'),
+    (2, 102, 'east', 20.00, '2026-09-15');
 
 DROP TABLE IF EXISTS sales;
 CREATE TABLE sales (amount DOUBLE);
@@ -58,11 +58,11 @@ INSERT INTO customer_totals VALUES
 DROP TABLE IF EXISTS dash_orders_rollup;
 CREATE TABLE dash_orders_rollup (
     region VARCHAR, total_amount DECIMAL(12, 2), rollup_level VARCHAR,
-    region_rolled_up BIGINT, ds DATE
+    region_rolled_up BIGINT, ds VARCHAR
 );
 INSERT INTO dash_orders_rollup VALUES
-    ('west', 40.00, 'region only', 0, DATE '2026-09-18'),
-    ('east', 20.00, 'region only', 0, DATE '2026-09-18');
+    ('west', 40.00, 'region only', 0, '2026-09-18'),
+    ('east', 20.00, 'region only', 0, '2026-09-18');
 
 DROP TABLE IF EXISTS user_activity;
 CREATE TABLE user_activity (
@@ -86,9 +86,9 @@ INSERT INTO event_metrics VALUES
     (1, MAP(ARRAY[101, 205], ARRAY[1.5, 2.5]), ARRAY[101, 205, 309]);
 
 DROP TABLE IF EXISTS large_fact;
-CREATE TABLE large_fact (join_key BIGINT, ds DATE);
+CREATE TABLE large_fact (join_key BIGINT, ds VARCHAR);
 INSERT INTO large_fact VALUES
-    (1, DATE '2026-09-15'), (1, DATE '2026-09-15'), (2, DATE '2026-09-15');
+    (1, '2026-09-15'), (1, '2026-09-15'), (2, '2026-09-15');
 
 DROP TABLE IF EXISTS orders_staging;
 CREATE TABLE orders_staging (
