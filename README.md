@@ -20,17 +20,16 @@
    120 core-hours/month). A browser VS Code window opens.
 2. In the terminal:
    ```bash
-   docker run --name trino -d -p 8080:8080 trinodb/trino:latest
-   docker exec -it trino trino --catalog memory --schema default
+   docker run --name presto -d -p 8080:8080 prestodb/presto:latest
+   docker exec -it presto presto-cli --catalog memory --schema default
    ```
-   (Or `prestodb/presto:latest` for PrestoDB — the SQL here runs on both.)
 3. Paste the three `00-setup` scripts in order, then any chapter `.sql`.
    Stop/delete the codespace when done to save free quota.
 
 ### Option 2: Docker on your own machine
 Install Docker Desktop, then the same two commands as above. Note:
-http://localhost:8080 is the Trino **status UI only — there is no query
-editor there**. Enter SQL in the CLI (`docker exec -it trino trino`)
+http://localhost:8080 is the Presto **status UI only — there is no query
+editor there**. Enter SQL in the CLI (`docker exec -it presto presto-cli`)
 or connect DBeaver (separate free install) to `localhost:8080`.
 
 ### Option 3: Amazon Athena / your company's cluster
