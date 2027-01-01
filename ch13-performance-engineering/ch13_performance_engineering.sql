@@ -108,10 +108,12 @@ GROUP BY 1, 2;
 
 -- Overwrite one full partition, never append or partially update.
 -- Production: DELETE FROM daily_region_totals WHERE ds = '2026-09-15';
--- Memory catalog does not support DELETE; runnable equivalent:
+-- Memory catalog does not support DELETE; runnable equivalent —
+-- keep every other partition and swap it in:
 CREATE TABLE daily_region_totals_kept AS
 SELECT * FROM daily_region_totals WHERE ds <> '2026-09-15';
--- Production then swaps daily_region_totals_kept into place.
+DROP TABLE daily_region_totals;
+ALTER TABLE daily_region_totals_kept RENAME TO daily_region_totals;
 
 INSERT INTO daily_region_totals
 SELECT '2026-09-15' AS ds, region,

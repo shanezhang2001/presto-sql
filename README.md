@@ -11,6 +11,8 @@
 - `ch00-.../` … `ch14-.../` — one folder per chapter (Chapter 0 is the
   SELECT recap), each with `chNN_slug.sql`: the chapter's SQL blocks,
   in order, adjusted where needed so they run on both PrestoDB and Trino.
+- `appendix-b-answer-key/appendix_b_answer_key.sql` — every Appendix B
+  answer-key query, in order. Run `00-setup` first, then this file.
 
 ## Run — easiest first
 

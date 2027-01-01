@@ -67,8 +67,9 @@ HAVING SUM(
 -- --- Write safe ratios ---
 
 -- (fragment/template from the book — not a runnable statement; kept as comment)
--- 1.0 * SUM(failed_count)
+-- CAST(SUM(failed_count) AS DOUBLE)
 --     / NULLIF(SUM(success_count) + SUM(failed_count), 0)
+-- (CAST, not 1.0 *: 1.0 is DECIMAL and decimal division rounds to 1 place)
 
 
 -- --- Choose a representative value deliberately ---

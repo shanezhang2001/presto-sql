@@ -94,8 +94,8 @@ SELECT 'joined', COUNT(*) FROM orders_enriched WHERE ds = '2026-09-15';
 
 SELECT
     'test' AS source,
-    1.0 * COUNT_IF(amount IS NULL) / COUNT(*) AS amount_null_rate,
-    1.0 * COUNT_IF(customer_id IS NULL) / COUNT(*) AS customer_null_rate
+    CAST(COUNT_IF(amount IS NULL) AS DOUBLE) / COUNT(1) AS amount_null_rate,
+    CAST(COUNT_IF(customer_id IS NULL) AS DOUBLE) / COUNT(1) AS customer_null_rate
 FROM test_output
 WHERE ds = '2026-09-15'
 
@@ -103,8 +103,8 @@ UNION ALL
 
 SELECT
     'production',
-    1.0 * COUNT_IF(amount IS NULL) / COUNT(*),
-    1.0 * COUNT_IF(customer_id IS NULL) / COUNT(*)
+    CAST(COUNT_IF(amount IS NULL) AS DOUBLE) / COUNT(1),
+    CAST(COUNT_IF(customer_id IS NULL) AS DOUBLE) / COUNT(1)
 FROM production_output
 WHERE ds = '2026-09-15';
 
